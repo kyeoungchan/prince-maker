@@ -3,28 +3,32 @@ package com.makers.princemaker.dto
 import com.makers.princemaker.entity.Prince
 import com.makers.princemaker.type.PrinceLevel
 import com.makers.princemaker.type.SkillType
-import lombok.*
 import javax.validation.constraints.Min
 import javax.validation.constraints.NotNull
 import javax.validation.constraints.Size
 
 /**
  * @author Snow
- * 처음 DTO를 코틀린으로 변환할 때는 다 nullable로 진행하는 것이
+ * 처음 DTO를 코틀린으로 변환할 때는 다 nullable로 진행하는 것이 좋다.
+ * 그리고 validation 어노테이션은 @field:를 붙여줘야한다.
+ * 코틀린에서 소골호는 필드가 아니라 생성자의 개념이기 때문이다.
  */
 class CreatePrince {
     data class Request(
-        @NotNull
+        @field:NotNull
         val princeLevel: PrinceLevel? = null,
-        @NotNull
+        @field:NotNull
         val skillType:  SkillType? = null,
-        @NotNull @Min(0)
+        @field:NotNull @Min(0)
         val experienceYears: Int? = null,
-        @NotNull @Size(min = 3, max = 50, message = "invalid princeId")
+        @field:NotNull
+        @field:Size(min = 3, max = 50, message = "invalid princeId")
         val princeId: String? = null,
-        @NotNull @Size(min = 2, max = 50, message = "invalid name")
+        @field:NotNull
+        @field:Size(min = 2, max = 50, message = "invalid name")
         val name: String? = null,
-        @NotNull @Min(18)
+        @field:NotNull
+        @field:Min(18)
         val age: Int? = null
     ) {
     }
