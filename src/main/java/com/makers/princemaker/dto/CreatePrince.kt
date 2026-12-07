@@ -44,7 +44,7 @@ class CreatePrince {
 
         companion object {
             @JvmStatic
-            fun fromEntity(prince: Prince): Response? {
+            fun fromEntity(prince: Prince): Response {
                 return Response(
                     princeLevel = prince.princeLevel,
                     skillType = prince.skillType,
