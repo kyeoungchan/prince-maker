@@ -1,11 +1,28 @@
-package com.makers.princemaker.dto
+package com.makers.princemaker.controller
 
 import com.makers.princemaker.entity.Prince
+import com.makers.princemaker.service.PrinceMakerService
 import com.makers.princemaker.type.PrinceLevel
 import com.makers.princemaker.type.SkillType
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RestController
+import javax.validation.Valid
 import javax.validation.constraints.Min
 import javax.validation.constraints.NotNull
 import javax.validation.constraints.Size
+
+@RestController
+class CreatePrinceController(
+    private val princeMakerService: PrinceMakerService,
+) {
+    @PostMapping("/create-prince")
+    fun createPrince(
+        @Valid
+        @RequestBody
+        request: CreatePrince.Request
+    ): CreatePrince.Response = princeMakerService.createPrince(request)
+}
 
 /**
  * @author Snow
@@ -42,6 +59,8 @@ class CreatePrince {
         val age: Int? = null,
     ){
 
+/*
+        // 아래에 확장 함수로 대체할 수 있다.
         companion object {
             @JvmStatic
             fun fromEntity(prince: Prince): Response {
@@ -55,5 +74,15 @@ class CreatePrince {
                 )
             }
         }
+*/
     }
 }
+
+fun Prince.toCreatePrinceResponse() = CreatePrince.Response(
+    princeLevel = this.princeLevel,
+    skillType = this.skillType,
+    experienceYears = this.experienceYears,
+    princeId = this.princeId,
+    name = this.name,
+    age = this.age,
+)

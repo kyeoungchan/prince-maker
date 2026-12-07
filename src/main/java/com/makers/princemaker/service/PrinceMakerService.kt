@@ -3,8 +3,8 @@ package com.makers.princemaker.service
 import com.makers.princemaker.code.PrinceMakerErrorCode
 import com.makers.princemaker.code.StatusCode
 import com.makers.princemaker.constant.PrinceMakerConstant
-import com.makers.princemaker.dto.CreatePrince
-import com.makers.princemaker.dto.CreatePrince.Response.Companion.fromEntity
+import com.makers.princemaker.controller.CreatePrince
+import com.makers.princemaker.controller.toCreatePrinceResponse
 import com.makers.princemaker.dto.EditPrince
 import com.makers.princemaker.dto.PrinceDetailDto
 import com.makers.princemaker.dto.PrinceDto
@@ -46,7 +46,7 @@ class PrinceMakerService(
             null, null
         )
         princeRepository.save<Prince?>(prince)
-        return fromEntity(prince)
+        return prince.toCreatePrinceResponse()
     }
 
     private fun validateCreatePrinceRequest(request: CreatePrince.Request) {
