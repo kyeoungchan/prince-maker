@@ -31,7 +31,7 @@ class PrinceMakerService(
     private val woundedPrinceRepository: WoundedPrinceRepository
 ) {
     @Transactional
-    fun createPrince(request: CreatePrince.Request): CreatePrince.Response? {
+    fun createPrince(request: CreatePrince.Request): CreatePrince.Response {
         validateCreatePrinceRequest(request)
 
         val prince = Prince(
