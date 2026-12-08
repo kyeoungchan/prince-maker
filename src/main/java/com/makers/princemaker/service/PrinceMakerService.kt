@@ -15,7 +15,6 @@ import com.makers.princemaker.exception.PrinceMakerException
 import com.makers.princemaker.repository.PrinceRepository
 import com.makers.princemaker.repository.WoundedPrinceRepository
 import com.makers.princemaker.type.PrinceLevel
-import lombok.RequiredArgsConstructor
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -31,7 +30,7 @@ class PrinceMakerService(
     fun createPrince(request: CreatePrince.Request): CreatePrince.Response {
         validateCreatePrinceRequest(request)
 
-        val prince = Prince(
+        return Prince(
             null,
             request.princeLevel!!,
             request.skillType!!,
@@ -41,14 +40,14 @@ class PrinceMakerService(
             request.name!!,
             request.age!!,
             null, null
-        )
-        princeRepository.save<Prince?>(prince)
-        return prince.toCreatePrinceResponse()
+        ).also {
+            princeRepository.save(it)
+        }.toCreatePrinceResponse()
     }
 
     private fun validateCreatePrinceRequest(request: CreatePrince.Request) {
         princeRepository.findByPrinceId(request.princeId!!)
-            ?. let {
+            ?.let {
                 throw PrinceMakerException(DUPLICATED_PRINCE_ID)
             }
 
@@ -80,21 +79,24 @@ class PrinceMakerService(
     @Transactional
     fun getPrince(princeId: String): PrinceDetailDto {
         return princeRepository.findByPrinceId(princeId)
-            ?.let { prince: Prince? -> PrinceDetailDto.fromEntity(prince) }
+            ?.let { PrinceDetailDto.fromEntity(it) }
             ?: throw PrinceMakerException(PrinceMakerErrorCode.NO_SUCH_PRINCE)
     }
 
     @Transactional
     fun editPrince(
         princeId: String, request: EditPrince.Request
-    ): PrinceDetailDto? {
+    ): PrinceDetailDto {
         val prince = princeRepository.findByPrinceId(princeId)
             ?: throw PrinceMakerException(PrinceMakerErrorCode.NO_SUCH_PRINCE)
-        prince.princeLevel = request.getPrinceLevel()
-        prince.skillType = request.getSkillType()
-        prince.experienceYears = request.getExperienceYears()
-        prince.name = request.getName()
-        prince.age = request.getAge()
+
+        prince.apply {
+            princeLevel = request.princeLevel
+            skillType = request.skillType
+            experienceYears = request.experienceYears
+            name = request.name
+            age = request.age
+        }
 
         return PrinceDetailDto.fromEntity(prince)
     }
@@ -103,16 +105,23 @@ class PrinceMakerService(
     fun woundPrince(
         princeId: String
     ): PrinceDetailDto? {
-        val prince = princeRepository.findByPrinceId(princeId)
-            ?: throw PrinceMakerException(PrinceMakerErrorCode.NO_SUCH_PRINCE)
 
-        prince.status = StatusCode.WOUNDED
+        // 참고로 여기서 with를 사용하는 것은 굳이긴 하다. 학습 목적용 변환이다.
+        return with(
+            princeRepository.findByPrinceId(princeId)
+                ?: throw PrinceMakerException(PrinceMakerErrorCode.NO_SUCH_PRINCE)
+        ) {
+            this.status = StatusCode.WOUNDED
 
-        val woundedPrince = WoundedPrince.builder()
-            .princeId(prince.princeId)
-            .name(prince.name)
-            .build()
-        woundedPrinceRepository.save<WoundedPrince?>(woundedPrince)
-        return PrinceDetailDto.fromEntity(prince)
+            WoundedPrince.builder()
+                .princeId(this.princeId)
+                .name(this.name)
+                .build()
+                .also {
+                    woundedPrinceRepository.save(it)
+                }
+
+            PrinceDetailDto.fromEntity(this)
+        }
     }
 }
