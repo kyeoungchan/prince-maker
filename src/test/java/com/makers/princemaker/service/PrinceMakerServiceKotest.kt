@@ -2,13 +2,16 @@ package com.makers.princemaker.service
 
 import com.makers.princemaker.code.PrinceMakerErrorCode.DUPLICATED_PRINCE_ID
 import com.makers.princemaker.constant.PrinceMakerConstant
+import com.makers.princemaker.constant.PrinceMakerConstant.MAX_JUNIOR_EXPERIENCE_YEARS
 import com.makers.princemaker.controller.CreatePrince
+import com.makers.princemaker.dto.dummyCreatePrinceRequest
 import com.makers.princemaker.entity.PrinceMock
 import com.makers.princemaker.exception.PrinceMakerException
 import com.makers.princemaker.repository.PrinceRepository
 import com.makers.princemaker.repository.WoundedPrinceRepository
 import com.makers.princemaker.type.PrinceLevel.*
 import com.makers.princemaker.type.SkillType.INTELLECTUAL
+import dummyPrince
 import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.BehaviorSpec
@@ -26,20 +29,15 @@ class PrinceMakerServiceKotest : BehaviorSpec({
 
     Given("프린스 생성 요청이 올 때") {
         val juniorPrince =
-            PrinceMock.createPrince(
-                JUNIOR_PRINCE,
-                INTELLECTUAL,
-                PrinceMakerConstant.MAX_JUNIOR_EXPERIENCE_YEARS,
-                "princeId"
+            dummyPrince(
+                experienceYears = MAX_JUNIOR_EXPERIENCE_YEARS,
+                princeId = "princeId"
             )
-        val request = CreatePrince.Request(
-            JUNIOR_PRINCE,
-            INTELLECTUAL,
-            3,
-            "princeId",
-            "name",
-            28
+        val request = dummyCreatePrinceRequest().copy(
+            skillType = INTELLECTUAL,
+            experienceYears = 3,
         )
+
         every { princeRepository.save(any()) } returns juniorPrince
 
         When("princeId가 중복되지 않고 정상 요청이 오면") {

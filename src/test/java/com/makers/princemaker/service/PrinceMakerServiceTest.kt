@@ -2,19 +2,23 @@ package com.makers.princemaker.service
 
 import com.makers.princemaker.code.PrinceMakerErrorCode
 import com.makers.princemaker.code.StatusCode
+import com.makers.princemaker.code.StatusCode.HEALTHY
 import com.makers.princemaker.constant.PrinceMakerConstant
 import com.makers.princemaker.constant.PrinceMakerConstant.MAX_JUNIOR_EXPERIENCE_YEARS
 import com.makers.princemaker.controller.CreatePrince
+import com.makers.princemaker.dto.dummyCreatePrinceRequest
 import com.makers.princemaker.entity.Prince
 import com.makers.princemaker.entity.PrinceMock
 import com.makers.princemaker.exception.PrinceMakerException
 import com.makers.princemaker.repository.PrinceRepository
 import com.makers.princemaker.repository.WoundedPrinceRepository
 import com.makers.princemaker.type.PrinceLevel
+import com.makers.princemaker.type.PrinceLevel.BABY_PRINCE
 import com.makers.princemaker.type.PrinceLevel.JUNIOR_PRINCE
 import com.makers.princemaker.type.PrinceLevel.MIDDLE_PRINCE
 import com.makers.princemaker.type.SkillType
 import com.makers.princemaker.type.SkillType.INTELLECTUAL
+import com.makers.princemaker.type.SkillType.WARRIOR
 import dummyPrince
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
@@ -69,20 +73,18 @@ internal class PrinceMakerServiceTest {
     @Test
     fun createPrinceTest_success() {
         //given
-        val request = CreatePrince.Request(
-            MIDDLE_PRINCE,
-            INTELLECTUAL,
-            7,
-            "princeId",
-            "name",
-            28
+        val request = dummyCreatePrinceRequest().copy(
+            // copy: data class의 기능
+            princeLevel = MIDDLE_PRINCE,
+            skillType = INTELLECTUAL,
+            experienceYears = 7
         )
         val slot = slot<Prince>()
         every { princeRepository.save(any()) } returns Prince(
             id = 0,
-            princeLevel = PrinceLevel.BABY_PRINCE,
-            skillType = SkillType.WARRIOR,
-            status = StatusCode.HEALTHY,
+            princeLevel = BABY_PRINCE,
+            skillType = WARRIOR,
+            status = HEALTHY,
             experienceYears = 0,
             princeId = "",
             name = "",
