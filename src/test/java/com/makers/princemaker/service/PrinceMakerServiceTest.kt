@@ -65,9 +65,9 @@ internal class PrinceMakerServiceTest {
         val prince = princeMakerService.getPrince("princeId")
 
         //then
-        assertEquals(JUNIOR_PRINCE, prince.getPrinceLevel())
-        assertEquals(INTELLECTUAL, prince.getSkillType())
-        assertEquals(MAX_JUNIOR_EXPERIENCE_YEARS, prince.getExperienceYears())
+        assertEquals(JUNIOR_PRINCE, prince.princeLevel)
+        assertEquals(INTELLECTUAL, prince.skillType)
+        assertEquals(MAX_JUNIOR_EXPERIENCE_YEARS, prince.experienceYears)
     }
 
     @Test
