@@ -1,6 +1,7 @@
 package com.makers.princemaker.service
 
 import com.makers.princemaker.code.PrinceMakerErrorCode
+import com.makers.princemaker.code.PrinceMakerErrorCode.DUPLICATED_PRINCE_ID
 import com.makers.princemaker.code.StatusCode
 import com.makers.princemaker.constant.PrinceMakerConstant
 import com.makers.princemaker.controller.CreatePrince
@@ -17,10 +18,6 @@ import com.makers.princemaker.type.PrinceLevel
 import lombok.RequiredArgsConstructor
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.util.function.Consumer
-import java.util.function.Function
-import java.util.function.Supplier
-import java.util.stream.Collectors
 
 /**
  * @author Snow
@@ -50,10 +47,10 @@ class PrinceMakerService(
     }
 
     private fun validateCreatePrinceRequest(request: CreatePrince.Request) {
-        princeRepository.findByPrinceId(request.princeId)
-            .ifPresent(Consumer { prince: Prince? ->
-                throw PrinceMakerException(PrinceMakerErrorCode.DUPLICATED_PRINCE_ID)
-            })
+        princeRepository.findByPrinceId(request.princeId!!)
+            ?. let {
+                throw PrinceMakerException(DUPLICATED_PRINCE_ID)
+            }
 
         if (request.princeLevel == PrinceLevel.KING
             && request.experienceYears!! < PrinceMakerConstant.MIN_KING_EXPERIENCE_YEARS
@@ -76,28 +73,23 @@ class PrinceMakerService(
     }
 
     @get:Transactional
-    val allPrince: MutableList<PrinceDto?>
+    val allPrince: List<PrinceDto>
         get() = princeRepository.findByStatusEquals(StatusCode.HEALTHY)
-            .stream().map<PrinceDto?> { prince: Prince? -> PrinceDto.fromEntity(prince) }
-            .collect(Collectors.toList())
+            .map { PrinceDto.fromEntity(it) }
 
     @Transactional
-    fun getPrince(princeId: String?): PrinceDetailDto {
+    fun getPrince(princeId: String): PrinceDetailDto {
         return princeRepository.findByPrinceId(princeId)
-            .map<PrinceDetailDto>(Function { prince: Prince? -> PrinceDetailDto.fromEntity(prince) })
-            .orElseThrow<PrinceMakerException?>(
-                Supplier { PrinceMakerException(PrinceMakerErrorCode.NO_SUCH_PRINCE) }
-            )
+            ?.let { prince: Prince? -> PrinceDetailDto.fromEntity(prince) }
+            ?: throw PrinceMakerException(PrinceMakerErrorCode.NO_SUCH_PRINCE)
     }
 
     @Transactional
     fun editPrince(
-        princeId: String?, request: EditPrince.Request
+        princeId: String, request: EditPrince.Request
     ): PrinceDetailDto? {
         val prince = princeRepository.findByPrinceId(princeId)
-            .orElseThrow<PrinceMakerException?>(
-                Supplier { PrinceMakerException(PrinceMakerErrorCode.NO_SUCH_PRINCE) }
-            )
+            ?: throw PrinceMakerException(PrinceMakerErrorCode.NO_SUCH_PRINCE)
         prince.princeLevel = request.getPrinceLevel()
         prince.skillType = request.getSkillType()
         prince.experienceYears = request.getExperienceYears()
@@ -109,12 +101,10 @@ class PrinceMakerService(
 
     @Transactional
     fun woundPrince(
-        princeId: String?
+        princeId: String
     ): PrinceDetailDto? {
         val prince = princeRepository.findByPrinceId(princeId)
-            .orElseThrow<PrinceMakerException?>(
-                Supplier { PrinceMakerException(PrinceMakerErrorCode.NO_SUCH_PRINCE) }
-            )
+            ?: throw PrinceMakerException(PrinceMakerErrorCode.NO_SUCH_PRINCE)
 
         prince.status = StatusCode.WOUNDED
 

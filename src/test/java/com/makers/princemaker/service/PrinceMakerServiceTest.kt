@@ -59,7 +59,7 @@ internal class PrinceMakerServiceTest {
         )
         every {
             princeRepository.findByPrinceId(any())
-        } returns Optional.of(juniorPrince)
+        } returns juniorPrince
 
         //whe
         val prince = princeMakerService.getPrince("princeId")
@@ -79,6 +79,10 @@ internal class PrinceMakerServiceTest {
             skillType = INTELLECTUAL,
             experienceYears = 7
         )
+        every {
+            princeRepository.findByPrinceId(any())
+        } returns null
+
         val slot = slot<Prince>()
         every { princeRepository.save(any()) } returns Prince(
             id = 0,
@@ -130,7 +134,7 @@ internal class PrinceMakerServiceTest {
 
         every {
             princeRepository.findByPrinceId(any())
-        } returns Optional.of(juniorPrince)
+        } returns juniorPrince
 
         //when
         val exception = assertThrows(
@@ -153,7 +157,7 @@ internal class PrinceMakerServiceTest {
         )
         every {
             princeRepository.findByPrinceId(any())
-        } returns Optional.empty()
+        } returns null
 
         //when
         val exception =
