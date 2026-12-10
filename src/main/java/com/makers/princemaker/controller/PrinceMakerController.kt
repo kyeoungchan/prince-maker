@@ -15,9 +15,8 @@ class PrinceMakerController(
     private val princeMakerService: PrinceMakerService
 ) {
 
-    @get:GetMapping("/princes")
-    val princes: List<PrinceDto>
-        get() = princeMakerService.allPrince
+    @GetMapping("/princes")
+    fun getPrinces(): List<PrinceDto> = princeMakerService.getAllPrince()
 
     @GetMapping("/prince/{princeId}")
     fun getPrince(
